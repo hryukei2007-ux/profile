@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>JavaScriptの練習</h1>
+
+    <!-- 手順1の要素 -->
+    <button onclick="hello()">押してください</button>
+    <p id="answer">（ここに答えが出ます）</p>
+
+    <!-- 追加した足し算の入力欄とボタン -->
+    <h2>足し算</h2>
+    <input type="number" id="num1"> ＋ <input type="number" id="num2">
+    <button onclick="calc()">計算する</button>
+    <p id="result"></p>
+
+    <script>
+        // 1. const で変数を作る
+        const name = "ねこ太郎";
+        const age = 18;
+        console.log("こんにちは、" + name + "です。");
+        console.log(age + 1);
+
+        // 2. let で値を変える
+        let count = 0;
+        count = count + 1;
+        count = count + 1;
+        console.log(count);
+
+        // 3. 関数を作る（引数と戻り値）
+        function add(a, b) {
+            return a + b;
+        }
+
+        console.log(add(2, 3)); 
+        console.log(add(10, 20)); 
+
+        function greet(name) {
+            return name + "さん、こんにちは！";
+        }
+
+        console.log(greet("ねこ太郎"));
+        console.log(greet("いぬ次郎"));
+
+        function hello() {
+            document.getElementById("answer").textContent = "こんにちは！ JavaScriptです。";
+        }
+
+        // 足し算の関数（Number() で数に変換）
+        function calc() {
+            const a = Number(document.getElementById("num1").value);
+            const b = Number(document.getElementById("num2").value);
+            document.getElementById("result").textContent = a + b;
+        }
+    </script>
+</body>
+</html>

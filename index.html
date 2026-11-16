@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>自己紹介 - りゅう</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -15,6 +16,7 @@
             <a href="#hobby">趣味</a>
             <a href="#schedule">スケジュール</a>
             <a href="#form">お問い合わせ</a>
+            <a href="#ask">質問コーナー</a>
         </nav>
     </header>
 
@@ -58,10 +60,10 @@
                 <td>月曜～金曜</td>
                 <td>大学</td>
             </tr>
-            </tr>
+            <tr>
                 <td>金曜日</td>
-                <td>大学から帰宅後アルバイト
-            </td>
+                <td>大学から帰宅後アルバイト</td>
+            </tr>
             <tr>
                 <td>休日,祝日</td>
                 <td>アルバイト</td>
@@ -89,11 +91,20 @@
                 <button type="submit">送信</button>
             </p>
         </form>
+
+        <!-- 質問コーナー（今回追加する部品） -->
+        <h2 id="ask">質問コーナー</h2>
+        <p>名前を入れて、ボタンを押してください。</p>
+        <input type="text" id="guest-name">
+        <button onclick="greet()">あいさつする</button>
+        <p id="reply"></p>
     </main>
 
     <footer>
         <p>© 2026 龍慶</p>
     </footer>
 
+    <!-- JavaScriptの読み込み -->
+    <script src="js/main.js"></script>
 </body>
 </html>
