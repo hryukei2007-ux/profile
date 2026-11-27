@@ -101,6 +101,11 @@ img:active {
     transform: scale(1.6); 
 }
 
+/* --- 質問コーナーで答えられないときの文字色（9-6） --- */
+.unknown {
+    color: gray;
+}
+
 /* --- 狭い画面では縦に並べる（手順4） --- */
 @media (max-width: 600px) {
     header {

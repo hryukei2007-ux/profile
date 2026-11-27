@@ -1,110 +1,34 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>自己紹介 - りゅう</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
+const hobbyWords = ["趣味", "好きなこと", "休みの日", "はまっている"];
+const foodWords = ["食べ物", "ごはん"];
+const hometownWords = ["出身", "どこから"];
 
-    <header>
-        <h1>りゅうの自己紹介</h1>
-        <nav>
-            <a href="#profile">プロフィール</a>
-            <a href="#favorite">好きな食べ物</a>
-            <a href="#hobby">趣味</a>
-            <a href="#schedule">スケジュール</a>
-            <a href="#form">お問い合わせ</a>
-            <a href="#ask">質問コーナー</a>
-        </nav>
-    </header>
+function hasWord(question, words) {
+    for (const word of words) {
+        if (question.includes(word)) {
+            return true;
+        }
+    }
+    return false;
+}
 
-    <main>
-        <h2 id="profile">プロフィール</h2>
-        <p>プロフィール写真：</p>
-        <p><img src="img/F1.jpg" alt="プロフィールの写真" width="300" class="zoom-thumbnail" onclick="document.getElementById('photoModal').showModal()"></p>
-        <dialog id="photoModal" class="lightbox" onclick="this.close()">
-            <img src="img/F1.jpg" alt="プロフィールの拡大写真">
-            <p class="close-text">× クリックして閉じる</p>
-        </dialog>
-
-        <p>写真撮影や車、モータースポーツが好きです。</p>
-        <!-- 2ページ目へのリンク（サイト内移動） -->
-        <p><a href="detail.html">詳細プロフィール</a></p>
-
-        <h2 id="favorite">好きな食べ物ランキング TOP3</h2>
-        <p>特に好きな食べ物のトップ3です。</p>
-        <ol>
-            <li class="favorite">焼肉</li>
-            <li>蟹</li>
-            <li>ラーメン</li>
-        </ol>
-
-        <h2 id="hobby">趣味・関心のあること</h2>
-        <p>普段楽しんでいる趣味の一覧です。</p>
-        <ul>
-            <li>カメラ・モータースポーツ写真撮影</li>
-            <li>F1観戦</li>
-            <li>車・バイク</li>
-            <li>料理</li>
-        </ul>
-
-        <h2 id="schedule">一週間のスケジュール</h2>
-        <table>
-            <tr>
-                <th>区分</th>
-                <th>主な活動</th>
-            </tr>
-            <tr>
-                <td>月曜～金曜</td>
-                <td>大学</td>
-            </tr>
-            <tr>
-                <td>金曜日</td>
-                <td>大学から帰宅後アルバイト</td>
-            </tr>
-            <tr>
-                <td>休日,祝日</td>
-                <td>アルバイト</td>
-            </tr>
-        </table>
-
-        <h2>おすすめWebサイト</h2>
-        <p>よくチェックしているモータースポーツの公式サイトとグッズサイトです。</p>
-        <!-- 外部Webサイトへのリンク -->
-        <p><a href="https://www.formula1.com/" target="_blank" rel="noopener noreferrer">Formula 1 公式サイト（外部サイト）</a></p>
-        <p><a href="https://f1store4.formula1.com/ja/" target="_blank" rel="noopener noreferrer">F1公式グッズショップ（外部サイト）</a></p>
-
-        <!-- 課題条件：フォーム（form） -->
-        <h2 id="form">お問い合わせ・メッセージ</h2>
-        <form action="" method="get">
-            <p>
-                <label for="visitor-name">お名前：</label><br>
-                <input type="text" id="visitor-name" name="visitor-name" placeholder="お名前">
-            </p>
-            <p>
-                <label for="message">メッセージ：</label><br>
-                <textarea id="message" name="message" rows="4" cols="40" placeholder="メッセージを入力してください"></textarea>
-            </p>
-            <p>
-                <button type="submit">送信</button>
-            </p>
-        </form>
-
-        <!-- 質問コーナー（今回追加する部品） -->
-        <h2 id="ask">質問コーナー</h2>
-        <p>名前を入れて、ボタンを押してください。</p>
-        <input type="text" id="guest-name">
-        <button onclick="greet()">あいさつする</button>
-        <p id="reply"></p>
-    </main>
-
-    <footer>
-        <p>© 2026 龍慶</p>
-    </footer>
-
-    <!-- JavaScriptの読み込み -->
-    <script src="js/main.js"></script>
-</body>
-</html>
+function answer() {
+    const question = document.getElementById("question").value;
+    const replyBox = document.getElementById("reply");
+    replyBox.classList.remove("unknown");
+    let message = "";
+    if (hasWord(question, hobbyWords)) {
+        message = "F1観戦と写真撮影です。";
+    } else if (hasWord(question, foodWords) && question.includes("嫌い")) {
+        message = "セロリが苦手です。";
+    } else if (hasWord(question, foodWords)) {
+        message = "焼肉です。";
+    } else if (hasWord(question, hometownWords)) {
+        message = "愛知県一宮市です。";
+    } else if (question.includes("好き")) {
+        message = "車とモータースポーツが好きです。";
+    } else {
+        message = "その質問には、まだ答えられません。";
+        replyBox.classList.add("unknown");
+    }
+    replyBox.textContent = message;
+}
