@@ -26,17 +26,17 @@ function answer() {
     let message = "";
 
     if (hasWord(question, hobbyWords)) {
-        message = "趣味はカメラでの写真撮影やF1観戦、料理などです。";
+        message = "趣味はカメラで写真撮影やF1観戦、料理などです。";
     } else if (hasWord(question, foodWords) && question.includes("嫌い")) {
-        message = "苦手な食べ物はセロリです。";
+        message = "苦手な食べ物はアスパラガスです。";
     } else if (hasWord(question, foodWords)) {
-        message = "好きな食べ物は焼肉、蟹、ラーメンです！";
+        message = "好きな食べ物は焼肉、蟹です";
     } else if (hasWord(question, universityWords)) {
         message = "月曜から金曜の平日は大学に通っています。";
     } else if (hasWord(question, jobWords)) {
         message = "金曜日の大学帰りや、土日祝日にアルバイトをしています。";
     } else if (hasWord(question, carWords)) {
-        message = "車やバイク、F1などのモータースポーツが大好きで、よく公式サイトも見ています。";
+        message = "車やバイク、F1などのモータースポーツが大好きで、よく公式グッズサイトも見ています。";
     } else {
         message = "その質問には、まだ答えられません。";
         replyBox.classList.add("unknown");
