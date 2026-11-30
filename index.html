@@ -1,34 +1,86 @@
-const hobbyWords = ["趣味", "好きなこと", "休みの日", "はまっている"];
-const foodWords = ["食べ物", "ごはん"];
-const hometownWords = ["出身", "どこから"];
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>りゅうの自己紹介</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>りゅうの自己紹介</h1>
+        <nav>
+            <a href="#profile">プロフィール</a>
+            <a href="#food">好きな食べ物</a>
+            <a href="#hobby">趣味</a>
+            <a href="#schedule">スケジュール</a>
+            <a href="#links">おすすめWebサイト</a>
+            <a href="#question-area">質問コーナー</a>
+        </nav>
+    </header>
 
-function hasWord(question, words) {
-    for (const word of words) {
-        if (question.includes(word)) {
-            return true;
-        }
-    }
-    return false;
-}
+    <main>
+        <section id="profile">
+            <h2>プロフィール</h2>
+            <p>愛知県一宮市出身の大学生です。大学では開発やロボット工学、情報工学について学んでいます。</p>
+        </section>
 
-function answer() {
-    const question = document.getElementById("question").value;
-    const replyBox = document.getElementById("reply");
-    replyBox.classList.remove("unknown");
-    let message = "";
-    if (hasWord(question, hobbyWords)) {
-        message = "F1観戦と写真撮影です。";
-    } else if (hasWord(question, foodWords) && question.includes("嫌い")) {
-        message = "セロリが苦手です。";
-    } else if (hasWord(question, foodWords)) {
-        message = "焼肉です。";
-    } else if (hasWord(question, hometownWords)) {
-        message = "愛知県一宮市です。";
-    } else if (question.includes("好き")) {
-        message = "車とモータースポーツが好きです。";
-    } else {
-        message = "その質問には、まだ答えられません。";
-        replyBox.classList.add("unknown");
-    }
-    replyBox.textContent = message;
-}
+        <section id="food">
+            <h2>好きな食べ物</h2>
+            <ul>
+                <li><span class="favorite">焼肉</span></li>
+                <li>蟹</li>
+                <li>ラーメン</li>
+            </ul>
+        </section>
+
+        <section id="hobby">
+            <h2>趣味</h2>
+            <ul>
+                <li>カメラでの写真撮影（F1、鉄道、飛行機など）</li>
+                <li>モータースポーツ観戦</li>
+                <li>料理・お菓子作り</li>
+            </ul>
+        </section>
+
+        <section id="schedule">
+            <h2>スケジュール</h2>
+            <table>
+                <tr>
+                    <th>曜日</th>
+                    <th>予定</th>
+                </tr>
+                <tr>
+                    <td>月〜金</td>
+                    <td>大学（夕方からアルバイトの日もあります）</td>
+                </tr>
+                <tr>
+                    <td>土日祝</td>
+                    <td>アルバイト・趣味の時間</td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="links">
+            <h2>おすすめWebサイト</h2>
+            <ul>
+                <li><a href="https://www.formula1.com/" target="_blank">Formula 1 公式サイト</a></li>
+            </ul>
+        </section>
+
+        <section id="question-area">
+            <h2>質問コーナー</h2>
+            <p>私について聞いてみたいことがあれば入力してください！</p>
+            <input type="text" id="question" placeholder="質問を入力（例：趣味は？）">
+            <button onclick="answer()">聞く</button>
+            <p id="reply"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 りゅう</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
