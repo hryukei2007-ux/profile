@@ -26,12 +26,8 @@
         </section>
 
         <section id="food">
-            <h2>好きな食べ物</h2>
-            <ul>
-                <li><span class="favorite">焼肉</span></li>
-                <li>蟹</li>
-                <li>ラーメン</li>
-            </ul>
+            <h2>おすすめのカメラ道具</h2>
+            <div id="recommend"></div>
         </section>
 
         <section id="hobby">
@@ -71,9 +67,15 @@
         <section id="question-area">
             <h2>質問コーナー</h2>
             <p>私について聞いてみたいことがあれば入力してください！</p>
-            <input type="text" id="question" placeholder="質問を入力（例：趣味は？）">
-            <button onclick="answer()">聞く</button>
+            <form id="ask-form">
+                <input type="text" id="question" name="question" placeholder="質問を入力（例：趣味は？）">
+                <button id="ask-button">質問する</button>
+            </form>
+            <p id="char-count">0文字</p>
+            <p id="sent-count">送った回数：0回</p>
+            <button id="clear-button">会話を消す</button>
             <p id="reply"></p>
+            <div id="log"></div>
         </section>
     </main>
 
