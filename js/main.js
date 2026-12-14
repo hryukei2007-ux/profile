@@ -104,26 +104,45 @@ console.log(weather.daily.temperature_2m_min[1]);
 const favorites = [
     { name: "一眼レフカメラ", comment: "シャッター音とファインダー越しに狙う感覚が最高です。" },
     { name: "超望遠ズームレンズ", comment: "遠くの被写体も迫力満点に切り取れます。" },
-    { name: "広角ズームレンズ", comment: "風景やマシン全体をダイナミックに撮るときに欠かせません。" }
+    { name: "広角ズームレンズ", comment: "風景やマシン全体をダイナミックに撮るときに欠かせません。" },
+    { name: "F1・モータースポーツ", comment: "マシンの音やスピード感、レースの駆け引きが好きです。" },
+    { name: "スポーツカー・MT車", comment: "車好きとして車種や走りの違いを見るのも楽しいです。" }
 ];
 
-const recommend = document.getElementById("recommend");
+// 入力欄に打たれた言葉を取り出す
+// 今表示されているおすすめ一覧を空にする
+// favorites の中身を1つずつ確認する
+// 言葉が空か、name または comment にその言葉が含まれていれば、カードを作って表示エリアに追加する
+function showFavorites() {
+    const keyword = document.getElementById("filter-word").value;
+    const recommend = document.getElementById("recommend");
+    recommend.textContent = "";
 
-for (const item of favorites) {
-    const card = document.createElement("div");
-    card.classList.add("card");
+    for (const item of favorites) {
+        if (
+            keyword === "" ||
+            item.name.includes(keyword) ||
+            item.comment.includes(keyword)
+        ) {
+            const card = document.createElement("div");
+            card.classList.add("card");
 
-    const title = document.createElement("h3");
-    title.textContent = item.name;
+            const title = document.createElement("h3");
+            title.textContent = item.name;
 
-    const comment = document.createElement("p");
-    comment.textContent = item.comment;
+            const comment = document.createElement("p");
+            comment.textContent = item.comment;
 
-    card.appendChild(title);
-    card.appendChild(comment);
-    recommend.appendChild(card);
+            card.appendChild(title);
+            card.appendChild(comment);
+            recommend.appendChild(card);
+        }
+    }
 }
+
+showFavorites();
 
 document.getElementById("ask-form").addEventListener("submit", send);
 document.getElementById("question").addEventListener("input", showLength);
 document.getElementById("clear-button").addEventListener("click", clearLog);
+document.getElementById("filter-word").addEventListener("input", showFavorites);

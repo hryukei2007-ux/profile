@@ -11,7 +11,7 @@
         <h1>りゅうの自己紹介</h1>
         <nav>
             <a href="#profile">プロフィール</a>
-            <a href="#food">好きな食べ物</a>
+            <a href="#food">好きなもの</a>
             <a href="#hobby">趣味</a>
             <a href="#schedule">スケジュール</a>
             <a href="#links">おすすめWebサイト</a>
@@ -26,14 +26,15 @@
         </section>
 
         <section id="food">
-            <h2>おすすめのカメラ道具</h2>
+            <h2 id="favorite">好きなもの</h2>
+            <input type="text" id="filter-word" placeholder="しぼりこむ言葉">
             <div id="recommend"></div>
         </section>
 
         <section id="hobby">
             <h2>趣味</h2>
             <ul>
-                <li>カメラでの写真撮影（F1、鉄道、飛行機など）</li>
+                <li>カメラでの写真撮影（F1、飛行機など）</li>
                 <li>モータースポーツ観戦</li>
                 <li>料理・お菓子作り</li>
             </ul>
@@ -61,6 +62,8 @@
             <h2>おすすめWebサイト</h2>
             <ul>
                 <li><a href="https://www.formula1.com/" target="_blank">Formula 1 公式サイト</a></li>
+                <li><a href="https://api.jolpi.ca/ergast/f1/current/last/results.json" target="_blank">Jolpica F1 API（最新レース結果）</a></li>
+                <li><a href="https://vpic.nhtsa.dot.gov/api/vehicles/getmodelsformake/toyota?format=json" target="_blank">NHTSA Vehicle API（車種検索・例：Toyota）</a></li>
             </ul>
         </section>
 
