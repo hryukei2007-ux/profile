@@ -62,9 +62,31 @@
             <h2>おすすめWebサイト</h2>
             <ul>
                 <li><a href="https://www.formula1.com/" target="_blank">Formula 1 公式サイト</a></li>
-                <li><a href="https://api.jolpi.ca/ergast/f1/current/last/results.json" target="_blank">Jolpica F1 API（最新レース結果）</a></li>
-                <li><a href="https://vpic.nhtsa.dot.gov/api/vehicles/getmodelsformake/toyota?format=json" target="_blank">NHTSA Vehicle API（車種検索・例：Toyota）</a></li>
+                <li><a href="https://api.jolpi.ca/ergast/f1/current/last/results.json" id="f1-api-link">Jolpica F1 API（押すとここにリザルト表を表示）</a></li>
+                <li><a href="https://vpic.nhtsa.dot.gov/api/vehicles/getmodelsformake/toyota?format=json" id="car-api-link">NHTSA Vehicle API（押すとここにToyota車種表を表示）</a></li>
             </ul>
+        </section>
+
+        <section id="api-table-section" style="display: none;">
+            <h2 id="api-table-title">APIデータ</h2>
+
+            <div id="f1-history-controls" style="display: none; margin-bottom: 10px;">
+                <label>シーズン：
+                    <select id="f1-year-select"></select>
+                </label>
+                <label style="margin-left: 8px;">レース：
+                    <select id="f1-round-select">
+                        <option value="last">最終戦 / 最新戦</option>
+                    </select>
+                </label>
+                <button type="button" id="f1-load-btn" style="margin-left: 8px;">表示</button>
+            </div>
+
+            <p id="api-table-info"></p>
+            <table>
+                <thead id="api-table-head"></thead>
+                <tbody id="api-table-body"></tbody>
+            </table>
         </section>
 
         <section id="question-area">
