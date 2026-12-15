@@ -54,11 +54,69 @@ function addMessage(text, who) {
     log.scrollTop = log.scrollHeight;
 }
 
-function answer() {
+// 各地方の代表都市の緯度・経度（Open-Meteo API 取得用）
+const cityCoords = {
+    "札幌": { latitude: 43.06, longitude: 141.35 },
+    "仙台": { latitude: 38.27, longitude: 140.87 },
+    "東京": { latitude: 35.68, longitude: 139.69 },
+    "名古屋": { latitude: 35.18, longitude: 136.91 },
+    "大阪": { latitude: 34.69, longitude: 135.50 },
+    "広島": { latitude: 34.39, longitude: 132.46 },
+    "福岡": { latitude: 33.59, longitude: 130.40 },
+    "那覇": { latitude: 26.21, longitude: 127.68 }
+};
+
+async function fetchCityWeather(city) {
+    const coords = cityCoords[city] || cityCoords["名古屋"];
+    const url =
+        "https://api.open-meteo.com/v1/forecast" +
+        "?latitude=" + coords.latitude +
+        "&longitude=" + coords.longitude +
+        "&daily=temperature_2m_max,temperature_2m_min" +
+        "&timezone=Asia%2FTokyo&forecast_days=2";
+
+    const res = await fetch(url);
+    if (!res.ok) {
+        throw new Error("天気APIの取得に失敗しました");
+    }
+    return await res.json();
+}
+
+function weatherReply(city, data) {
+    const max = data.daily.temperature_2m_max[1];
+    const min = data.daily.temperature_2m_min[1];
+    const labelCity = city || "名古屋";
+    return labelCity + "の明日の最高気温は" + max + "度、最低気温は" + min + "度です。";
+}
+
+async function answer() {
     const questionInput = document.getElementById("question");
     if (!questionInput) return;
     const question = questionInput.value;
     addMessage(question, "user");
+
+    if (question.includes("天気")) {
+        const cityEl = document.getElementById("city");
+        const city = cityEl ? cityEl.value : "";
+        addMessage("天気データを取得中...", "bot");
+        try {
+            const liveWeather = await fetchCityWeather(city);
+            const log = document.getElementById("log");
+            if (log && log.lastElementChild) {
+                log.removeChild(log.lastElementChild);
+            }
+            addMessage(weatherReply(city, liveWeather), "bot");
+        } catch (err) {
+            console.error(err);
+            const log = document.getElementById("log");
+            if (log && log.lastElementChild) {
+                log.removeChild(log.lastElementChild);
+            }
+            addMessage("天気データの取得に失敗しました。時間をおいて再度お試しください。", "bot unknown");
+        }
+        return;
+    }
+
     const message = findReply(question);
     if (message === "") {
         addMessage("その質問には、まだ答えられません。", "bot unknown");
@@ -87,11 +145,46 @@ function clearLog() {
     }
 }
 
-function send(event) {
-    event.preventDefault();
-    answer();
+function checkInput(question, city) {
+    if (question === "") {
+        return "質問を入れてから送ってください。";
+    }
+    if (question.includes("天気") && city === "") {
+        return "天気を聞くときは、町を選んでから送ってください。";
+    }
+    if (question.trim() === "") {
+        return "空白だけでなく、質問を入れてから送ってください。";
+    }
+    return "";
+}
+
+function clearError() {
+    const errorEl = document.getElementById("input-error");
     const questionInput = document.getElementById("question");
-    if (questionInput) questionInput.value = "";
+    if (errorEl) errorEl.textContent = "";
+    if (questionInput) questionInput.classList.remove("error");
+}
+
+async function send(event) {
+    event.preventDefault();
+    const questionInput = document.getElementById("question");
+    const cityEl = document.getElementById("city");
+    if (!questionInput) return;
+
+    const question = questionInput.value;
+    const city = cityEl ? cityEl.value : "";
+    const error = checkInput(question, city);
+
+    if (error !== "") {
+        const errorEl = document.getElementById("input-error");
+        if (errorEl) errorEl.textContent = error;
+        questionInput.classList.add("error");
+        return;
+    }
+
+    clearError();
+    await answer();
+    questionInput.value = "";
     showLength();
     count = count + 1;
     const sentCountEl = document.getElementById("sent-count");
@@ -405,6 +498,67 @@ const f1YearSelect = document.getElementById("f1-year-select");
 const f1RoundSelect = document.getElementById("f1-round-select");
 const f1LoadBtn = document.getElementById("f1-load-btn");
 
+const suzukaScheduleControls = document.getElementById("suzuka-schedule-controls");
+const suzukaYearSelect = document.getElementById("suzuka-year-select");
+const suzukaLoadBtn = document.getElementById("suzuka-load-btn");
+const suzukaOfficialLink = document.getElementById("suzuka-official-link");
+
+const suzukaSchedules = {
+    "2027": {
+        url: "https://www.suzukacircuit.jp/calendar_s/index2027.html",
+        races: [
+            ["3月13日（土）・14日（日）", "4輪", "全日本スーパーフォーミュラ選手権 第1戦・第2戦"],
+            ["4月9日（金）〜11日（日）", "4輪", "FIA F1世界選手権シリーズ Lenovo 日本グランプリレース"],
+            ["7月2日（金）〜4日（日）", "2輪", "FIM世界耐久選手権 鈴鹿8時間耐久ロードレース 第48回大会"],
+            ["7月31日（土）・8月1日（日）", "4輪", "AUTOBACS SUPER GT Round 4"],
+            ["9月3日（金）〜5日（日）", "4輪", "Intercontinental GT Challenge 第5戦 第51回 SUZUKA 1000km"],
+            ["10月2日（土）・3日（日）", "4輪", "ENEOS スーパー耐久シリーズ2027 第5戦 5時間耐久レース"],
+            ["10月30日（土）・31日（日）", "2輪", "MFJ全日本ロードレース選手権 第7戦 第59回 MFJグランプリ"],
+            ["11月27日（土）・28日（日）", "4輪", "全日本スーパーフォーミュラ選手権 第11戦・第12戦 JAF鈴鹿グランプリ"]
+        ]
+    },
+    "2026": {
+        url: "https://www.suzukacircuit.jp/calendar_s/",
+        races: [
+            ["3月27日（金）〜29日（日）", "4輪", "FIA F1世界選手権シリーズ 日本グランプリレース"],
+            ["4月4日（土）・5日（日）", "4輪", "全日本スーパーフォーミュラ選手権 第1戦・第2戦"],
+            ["5月23日（土）・24日（日）", "4輪", "ENEOS スーパー耐久シリーズ2026 鈴鹿5時間耐久レース"],
+            ["7月17日（金）〜19日（日）", "2輪", "FIM世界耐久選手権 鈴鹿8時間耐久ロードレース 第47回大会"],
+            ["8月22日（土）・23日（日）", "4輪", "AUTOBACS SUPER GT Round 5"],
+            ["9月11日（金）〜13日（日）", "4輪", "Intercontinental GT Challenge SUZUKA 1000km"],
+            ["10月31日（土）・11月1日（日）", "2輪", "MFJ全日本ロードレース選手権 MFJグランプリ"],
+            ["11月21日（土）・22日（日）", "4輪", "全日本スーパーフォーミュラ選手権 JAF鈴鹿グランプリ"]
+        ]
+    }
+};
+
+function loadSuzukaSchedule(year = "2027") {
+    const apiSection = document.getElementById("api-table-section");
+    if (!apiSection) return;
+
+    apiSection.style.display = "block";
+    if (f1HistoryControls) f1HistoryControls.style.display = "none";
+    if (suzukaScheduleControls) suzukaScheduleControls.style.display = "block";
+
+    const scheduleData = suzukaSchedules[year] || suzukaSchedules["2027"];
+    if (suzukaOfficialLink) {
+        suzukaOfficialLink.href = scheduleData.url;
+    }
+
+    renderApiTable(
+        "鈴鹿サーキット 年間レースカレンダー",
+        `${year}年 主要開催予定レース（全${scheduleData.races.length}大会）`,
+        ["開催日", "カテゴリー", "レース・イベント名"],
+        scheduleData.races
+    );
+}
+
+function handleSuzukaLinkClick(event) {
+    event.preventDefault();
+    if (suzukaYearSelect) suzukaYearSelect.value = "2027";
+    loadSuzukaSchedule("2027");
+}
+
 if (f1YearSelect) {
     const latestOpt = document.createElement("option");
     latestOpt.value = "current";
@@ -452,6 +606,7 @@ async function loadF1Results(year = "current", round = "last") {
 
     apiSection.style.display = "block";
     if (f1HistoryControls) f1HistoryControls.style.display = "block";
+    if (suzukaScheduleControls) suzukaScheduleControls.style.display = "none";
     apiTitle.textContent = "F1 レースリザルト";
     apiInfo.textContent = "読み込み中...";
 
@@ -505,6 +660,7 @@ async function handleCarLinkClick(event) {
 
     apiSection.style.display = "block";
     if (f1HistoryControls) f1HistoryControls.style.display = "none";
+    if (suzukaScheduleControls) suzukaScheduleControls.style.display = "none";
     apiTitle.textContent = "トヨタ 国内車種一覧";
     apiInfo.textContent = "読み込み中...";
 
@@ -560,17 +716,31 @@ showFavorites();
 
 const askForm = document.getElementById("ask-form");
 const questionEl = document.getElementById("question");
+const cityEl = document.getElementById("city");
 const clearBtn = document.getElementById("clear-button");
 const filterWordEl = document.getElementById("filter-word");
+const suzukaScheduleLink = document.getElementById("suzuka-schedule-link");
 const f1ApiLink = document.getElementById("f1-api-link");
 const carApiLink = document.getElementById("car-api-link");
 
 if (askForm) askForm.addEventListener("submit", send);
-if (questionEl) questionEl.addEventListener("input", showLength);
+if (questionEl) {
+    questionEl.addEventListener("input", showLength);
+    questionEl.addEventListener("input", clearError);
+}
+if (cityEl) cityEl.addEventListener("change", clearError);
 if (clearBtn) clearBtn.addEventListener("click", clearLog);
 if (filterWordEl) filterWordEl.addEventListener("input", showFavorites);
+if (suzukaScheduleLink) suzukaScheduleLink.addEventListener("click", handleSuzukaLinkClick);
 if (f1ApiLink) f1ApiLink.addEventListener("click", handleF1LinkClick);
 if (carApiLink) carApiLink.addEventListener("click", handleCarLinkClick);
+
+if (suzukaLoadBtn) {
+    suzukaLoadBtn.addEventListener("click", () => {
+        const year = suzukaYearSelect ? suzukaYearSelect.value : "2027";
+        loadSuzukaSchedule(year);
+    });
+}
 
 if (f1YearSelect) {
     f1YearSelect.addEventListener("change", () => {
@@ -585,3 +755,107 @@ if (f1LoadBtn) {
         loadF1Results(year, round);
     });
 }
+
+// --- 撮った写真ギャラリー（Googleドライブ＋GAS連携） ---
+const GAS_PHOTO_API_URL = "https://script.google.com/macros/s/AKfycbxQRSFvowMMzeEDu8yiwnZ69PbmIwVaaJxzyevXXPTCAIxwkPQ8t0931PLRurqZm0Va/exec";
+
+async function loadTakenPhotos() {
+    const galleryEl = document.getElementById("taken-gallery");
+    const statusEl = document.getElementById("taken-photo-status");
+    if (!galleryEl || !statusEl) return;
+
+    try {
+        const res = await fetch(GAS_PHOTO_API_URL);
+        if (!res.ok) {
+            throw new Error("通信に失敗しました");
+        }
+        const data = await res.json();
+        const photos = Array.isArray(data.photos) ? data.photos : [];
+
+        if (photos.length === 0) {
+            statusEl.textContent = "フォルダ内に写真が見つかりませんでした。";
+            galleryEl.innerHTML = "";
+            return;
+        }
+
+        statusEl.textContent = `${photos.length}枚の写真を表示中`;
+        galleryEl.innerHTML = "";
+
+        photos.forEach((photo) => {
+            const card = document.createElement("div");
+            card.className = "taken-card";
+
+            const img = document.createElement("img");
+            img.src = photo.url;
+            img.alt = photo.name || "撮った写真";
+            img.loading = "lazy";
+
+            const caption = document.createElement("p");
+            caption.textContent = photo.name || "";
+
+            card.appendChild(img);
+            card.appendChild(caption);
+            galleryEl.appendChild(card);
+        });
+    } catch (err) {
+        console.error(err);
+        statusEl.textContent = "写真の読み込みに失敗しました。GASの公開設定を確認してください。";
+    }
+}
+
+loadTakenPhotos();
+
+// --- 写真クリックで拡大表示（ライトボックス） ---
+(function initPhotoLightbox() {
+    const lightbox = document.getElementById("photo-lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const closeBtn = document.getElementById("lightbox-close");
+    if (!lightbox || !lightboxImg || !closeBtn) return;
+
+    function openLightbox(imgEl) {
+        const src = imgEl.currentSrc || imgEl.src;
+        if (!src) return;
+
+        const card = imgEl.closest(".oshi-card, .taken-card");
+        const cardText = card ? card.querySelector("p")?.textContent?.trim() : "";
+        const captionText = cardText || imgEl.alt || "";
+
+        lightboxImg.src = src;
+        lightboxImg.alt = imgEl.alt || "拡大写真";
+        if (lightboxCaption) {
+            lightboxCaption.textContent = captionText;
+            lightboxCaption.style.display = captionText ? "block" : "none";
+        }
+
+        lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLightbox() {
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        lightboxImg.src = "";
+    }
+
+    document.addEventListener("click", (event) => {
+        const targetImg = event.target.closest("#oshi img, #taken-gallery img");
+        if (targetImg) {
+            event.preventDefault();
+            openLightbox(targetImg);
+            return;
+        }
+
+        if (event.target === lightbox) {
+            closeLightbox();
+        }
+    });
+
+    closeBtn.addEventListener("click", closeLightbox);
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && lightbox.classList.contains("is-open")) {
+            closeLightbox();
+        }
+    });
+})();

@@ -25,6 +25,10 @@ header h1 {
     margin: 0;
 }
 
+footer {
+    margin-top: 40px;
+}
+
 /* --- メニュー（ボタン風デザイン） --- */
 nav {
     margin-top: 10px;
@@ -43,11 +47,79 @@ nav a {
     margin-right: 8px;
 }
 
-/* --- 本文（中央寄せ・幅の制限） --- */
+/* --- 本文（PC：左右2カラム、右側に質問コーナー固定） --- */
 main {
-    max-width: 800px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    column-gap: 28px;
+    align-items: start;
+}
+
+/* 左カラムに並べるセクション */
+#profile,
+#food,
+#hobby,
+#oshi,
+#taken-photos,
+#schedule,
+#links,
+#api-table-section {
+    grid-column: 1;
+    min-width: 0;
+}
+
+/* 右カラムに固定表示する質問コーナー */
+#question-area {
+    grid-column: 2;
+    grid-row: 1 / span 12;
+    position: sticky;
+    top: 20px;
+    background-color: #f9fafb;
+    border: 1px solid #dddddd;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 24px;
+}
+
+#question-area h2 {
+    margin-top: 0;
+}
+
+/* 質問フォームのレイアウト（PC・スマホ共通で崩れにくく） */
+#ask-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+#question {
+    flex: 1;
+    min-width: 160px;
+}
+
+#city,
+#question,
+#ask-button,
+#clear-button,
+#filter-word {
+    font-size: 16px; /* スマホでタップしたときの自動ズーム防止 */
+    padding: 6px 10px;
+}
+
+/* 入力エラー時の赤枠（12-2） */
+input.error {
+    border: 2px solid #ff0000;
+    background-color: #fff5f5;
+}
+
+#input-error {
+    color: #ff0000;
+    font-weight: bold;
+    margin: 8px 0 0;
 }
 
 /* --- 見出しのスタイルと余白調整 --- */
@@ -126,13 +198,44 @@ img:active {
 
 /* --- 会話の欄をスクロール（11-6） --- */
 #log {
-    height: 240px;
+    height: 260px;
     overflow-y: auto;
     padding: 8px;
     border: 1px solid #cccccc;
+    background-color: #ffffff;
+    border-radius: 8px;
 }
 
-/* --- 狭い画面では縦に並べる（手順4） --- */
+/* --- 狭い画面（スマホ・タブレット縦）では1列にして質問コーナーを上に表示 --- */
+@media (max-width: 850px) {
+    main {
+        grid-template-columns: 1fr;
+    }
+
+    #profile,
+    #food,
+    #hobby,
+    #oshi,
+    #taken-photos,
+    #schedule,
+    #links,
+    #api-table-section {
+        grid-column: 1;
+    }
+
+    #question-area {
+        grid-column: 1;
+        grid-row: auto;
+        position: static;
+        order: -1; /* プロフィールより上（一番上）に質問コーナーを表示 */
+        margin-top: 20px;
+    }
+
+    #log {
+        height: 200px;
+    }
+}
+
 @media (max-width: 600px) {
     header {
         flex-direction: column;
@@ -156,4 +259,126 @@ img:active {
 
 .card p {
     margin: 0;
+}
+
+/* --- 推し写真ギャラリー --- */
+.oshi-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.oshi-card {
+    border: 1px solid #cccccc;
+    border-radius: 10px;
+    padding: 12px;
+    background-color: #fafafa;
+    text-align: center;
+    overflow: hidden;
+}
+
+.oshi-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    display: block;
+}
+
+.oshi-card p {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: #333333;
+}
+
+/* --- 撮った写真ギャラリー（Googleドライブ連携） --- */
+.taken-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.taken-card {
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    padding: 8px;
+    background-color: #fafafa;
+    overflow: hidden;
+}
+
+.taken-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+}
+
+.taken-card p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #444444;
+    word-break: break-all;
+}
+
+/* --- 写真クリック拡大（ライトボックス） --- */
+#oshi img,
+#taken-gallery img {
+    cursor: pointer;
+}
+
+.lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background-color: rgba(0, 0, 0, 0.85);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.lightbox.is-open {
+    display: flex;
+}
+
+.lightbox-img {
+    max-width: 92vw;
+    max-height: 80vh;
+    width: auto;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+    transform: none !important;
+}
+
+.lightbox-caption {
+    margin-top: 12px;
+    color: #ffffff;
+    font-size: 14px;
+    text-align: center;
+    max-width: 90vw;
+    word-break: break-all;
+}
+
+.lightbox-close {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.lightbox-close:hover {
+    background-color: rgba(255, 255, 255, 0.35);
 }

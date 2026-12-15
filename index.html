@@ -13,8 +13,10 @@
             <a href="#profile">プロフィール</a>
             <a href="#food">好きなもの</a>
             <a href="#hobby">趣味</a>
-            <a href="#schedule">スケジュール</a>
             <a href="#links">おすすめWebサイト</a>
+            <a href="#oshi">推し</a>
+            <a href="#taken-photos">撮った写真</a>
+            <a href="#schedule">スケジュール</a>
             <a href="#question-area">質問コーナー</a>
         </nav>
     </header>
@@ -40,28 +42,11 @@
             </ul>
         </section>
 
-        <section id="schedule">
-            <h2>スケジュール</h2>
-            <table>
-                <tr>
-                    <th>曜日</th>
-                    <th>予定</th>
-                </tr>
-                <tr>
-                    <td>月〜金</td>
-                    <td>大学（夕方からアルバイトの日もあります）</td>
-                </tr>
-                <tr>
-                    <td>土日祝</td>
-                    <td>アルバイト・趣味の時間</td>
-                </tr>
-            </table>
-        </section>
-
         <section id="links">
             <h2>おすすめWebサイト</h2>
             <ul>
                 <li><a href="https://www.formula1.com/" target="_blank">Formula 1 公式サイト</a></li>
+                <li><a href="https://www.suzukacircuit.jp/calendar_s/" id="suzuka-schedule-link">鈴鹿サーキット 年間レースカレンダー（押すとここに開催予定表を表示）</a></li>
                 <li><a href="https://api.jolpi.ca/ergast/f1/current/last/results.json" id="f1-api-link">Jolpica F1 API（押すとここにリザルト表を表示）</a></li>
                 <li><a href="https://vpic.nhtsa.dot.gov/api/vehicles/getmodelsformake/toyota?format=json" id="car-api-link">NHTSA Vehicle API（押すとここにToyota車種表を表示）</a></li>
             </ul>
@@ -82,6 +67,17 @@
                 <button type="button" id="f1-load-btn" style="margin-left: 8px;">表示</button>
             </div>
 
+            <div id="suzuka-schedule-controls" style="display: none; margin-bottom: 10px;">
+                <label>開催年：
+                    <select id="suzuka-year-select">
+                        <option value="2027">2027年（来シーズン予定）</option>
+                        <option value="2026">2026年</option>
+                    </select>
+                </label>
+                <button type="button" id="suzuka-load-btn" style="margin-left: 8px;">表示</button>
+                <a id="suzuka-official-link" href="https://www.suzukacircuit.jp/calendar_s/index2027.html" target="_blank" style="margin-left: 12px;">公式サイトで見る ↗</a>
+            </div>
+
             <p id="api-table-info"></p>
             <table>
                 <thead id="api-table-head"></thead>
@@ -89,13 +85,64 @@
             </table>
         </section>
 
+        <section id="oshi">
+            <h2>Max Verstappen(推し)</h2>
+            <div class="oshi-gallery">
+                <div class="oshi-card">
+                    <img src="img/Max champion No,1.jpg" alt="応援してるドライバーの写真1">
+                    <p></p>
+                </div>
+                <div class="oshi-card">
+                    <img src="img/Max champion No,2.jpg" alt="応援してるドライバーの写真2">
+                    <p></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="taken-photos">
+            <h2>撮った写真</h2>
+            <p id="taken-photo-status">写真を読み込み中...</p>
+            <div id="taken-gallery" class="taken-gallery"></div>
+        </section>
+
+        <section id="schedule">
+            <h2>スケジュール</h2>
+            <table>
+                <tr>
+                    <th>曜日</th>
+                    <th>予定</th>
+                </tr>
+                <tr>
+                    <td>月〜金</td>
+                    <td>大学（夕方からアルバイトの日もあります）</td>
+                </tr>
+                <tr>
+                    <td>土日祝</td>
+                    <td>アルバイト・趣味の時間</td>
+                </tr>
+            </table>
+        </section>
+
         <section id="question-area">
             <h2>質問コーナー</h2>
             <p>私について聞いてみたいことがあれば入力してください！</p>
             <form id="ask-form">
+                <label for="city">天気を聞く町</label>
+                <select id="city">
+                    <option value="">選んでください</option>
+                    <option value="札幌">札幌（北海道）</option>
+                    <option value="仙台">仙台（東北）</option>
+                    <option value="東京">東京（関東）</option>
+                    <option value="名古屋">名古屋（中部）</option>
+                    <option value="大阪">大阪（近畿）</option>
+                    <option value="広島">広島（中国）</option>
+                    <option value="福岡">福岡（九州）</option>
+                    <option value="那覇">那覇（沖縄）</option>
+                </select>
                 <input type="text" id="question" name="question" placeholder="質問を入力（例：趣味は？）">
                 <button id="ask-button">質問する</button>
             </form>
+            <p id="input-error"></p>
             <p id="char-count">0文字</p>
             <p id="sent-count">送った回数：0回</p>
             <button id="clear-button">会話を消す</button>
@@ -107,6 +154,12 @@
     <footer>
         <p>&copy; 2026 りゅう</p>
     </footer>
+
+    <div id="photo-lightbox" class="lightbox" aria-hidden="true">
+        <button type="button" id="lightbox-close" class="lightbox-close" aria-label="閉じる">&times;</button>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="">
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
 
     <script src="js/main.js"></script>
 </body>
