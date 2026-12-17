@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>撮った写真ギャラリー | りゅうの自己紹介</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>撮った写真ギャラリー</h1>
+        <nav>
+            <a href="index.html">← 自己紹介に戻る</a>
+            <a href="index.html#links">おすすめWebサイト</a>
+            <a href="index.html#oshi">推し</a>
+        </nav>
+    </header>
+
+    <main class="photos-page">
+        <section id="taken-photos">
+            <h2>写真一覧</h2>
+            <p id="taken-photo-status">写真を読み込み中...</p>
+            <div id="taken-gallery" class="taken-gallery"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 りゅう</p>
+    </footer>
+
+    <div id="photo-lightbox" class="lightbox" aria-hidden="true">
+        <button type="button" id="lightbox-close" class="lightbox-close" aria-label="閉じる">&times;</button>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="">
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

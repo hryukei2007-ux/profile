@@ -382,3 +382,23 @@ img:active {
 .lightbox-close:hover {
     background-color: rgba(255, 255, 255, 0.35);
 }
+
+/* --- 写真専用ページ（photos.html） --- */
+main.photos-page {
+    grid-template-columns: 1fr;
+}
+
+.gallery-link-btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 16px;
+    background-color: #333333;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 999px;
+    font-size: 14px;
+}
+
+.gallery-link-btn:hover {
+    opacity: 0.85;
+}

@@ -66,14 +66,59 @@ const cityCoords = {
     "那覇": { latitude: 26.21, longitude: 127.68 }
 };
 
+function weatherCodeToText(code) {
+    if (code === 0) return "快晴";
+    if (code === 1) return "晴れ";
+    if (code === 2) return "晴れ時々曇り";
+    if (code === 3) return "曇り";
+    if (code === 45 || code === 48) return "霧";
+    if (code >= 51 && code <= 55) return "霧雨";
+    if (code === 56 || code === 57) return "着氷性の霧雨";
+    if (code === 61) return "小雨";
+    if (code === 63) return "雨";
+    if (code === 65) return "大雨";
+    if (code === 66 || code === 67) return "みぞれ・冷たい雨";
+    if (code === 71) return "小雪";
+    if (code === 73) return "雪";
+    if (code === 75) return "大雪";
+    if (code === 77) return "霧雪";
+    if (code >= 80 && code <= 82) return "にわか雨";
+    if (code === 85 || code === 86) return "にわか雪";
+    if (code === 95) return "雷雨";
+    if (code === 96 || code === 99) return "ひょうを伴う雷雨";
+    return "不明な天気";
+}
+
+function getSimpleGroup(code) {
+    if (code === 0 || code === 1) return "晴れ";
+    if (code === 2 || code === 3 || code === 45 || code === 48) return "曇り";
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return "雨";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "雪";
+    return "";
+}
+
+function degreeToDirection(deg) {
+    if (typeof deg !== "number" || Number.isNaN(deg)) return "不明";
+    const dirs = [
+        "北", "北北東", "北東", "東北東",
+        "東", "東南東", "南東", "南南東",
+        "南", "南南西", "南西", "西南西",
+        "西", "西北西", "北西", "北北西"
+    ];
+    const index = Math.round(deg / 22.5) % 16;
+    return dirs[index];
+}
+
 async function fetchCityWeather(city) {
     const coords = cityCoords[city] || cityCoords["名古屋"];
     const url =
         "https://api.open-meteo.com/v1/forecast" +
         "?latitude=" + coords.latitude +
         "&longitude=" + coords.longitude +
-        "&daily=temperature_2m_max,temperature_2m_min" +
-        "&timezone=Asia%2FTokyo&forecast_days=2";
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_direction_10m_dominant,wind_speed_10m_max" +
+        "&hourly=weather_code" +
+        "&wind_speed_unit=ms" +
+        "&timezone=Asia%2FTokyo&forecast_days=4";
 
     const res = await fetch(url);
     if (!res.ok) {
@@ -82,11 +127,48 @@ async function fetchCityWeather(city) {
     return await res.json();
 }
 
-function weatherReply(city, data) {
-    const max = data.daily.temperature_2m_max[1];
-    const min = data.daily.temperature_2m_min[1];
+function weatherReply(city, data, question = "") {
+    let dayIndex = 1;
+    let dayLabel = "明日";
+
+    if (question.includes("今日")) {
+        dayIndex = 0;
+        dayLabel = "今日";
+    } else if (question.includes("明後日") || question.includes("あさって")) {
+        dayIndex = 2;
+        dayLabel = "明後日";
+    } else if (question.includes("明々後日") || question.includes("しあさって")) {
+        dayIndex = 3;
+        dayLabel = "しあさって";
+    } else if (question.includes("明日") || question.includes("あした")) {
+        dayIndex = 1;
+        dayLabel = "明日";
+    }
+
+    const dailyCode = data.daily.weather_code[dayIndex];
+    let weatherText = weatherCodeToText(dailyCode);
+
+    if (data.hourly && Array.isArray(data.hourly.weather_code)) {
+        const morningCode = data.hourly.weather_code[dayIndex * 24 + 9];
+        const afternoonCode = data.hourly.weather_code[dayIndex * 24 + 15];
+        const morningGroup = getSimpleGroup(morningCode);
+        const afternoonGroup = getSimpleGroup(afternoonCode);
+
+        if (morningGroup && afternoonGroup && morningGroup !== afternoonGroup) {
+            weatherText = `${morningGroup}のち${afternoonGroup}`;
+        }
+    }
+
+    const max = Number(data.daily.temperature_2m_max[dayIndex]).toFixed(1);
+    const min = Number(data.daily.temperature_2m_min[dayIndex]).toFixed(1);
+    const windDeg = data.daily.wind_direction_10m_dominant[dayIndex];
+    const windDir = degreeToDirection(windDeg);
+    const windSpeed = Number(data.daily.wind_speed_10m_max[dayIndex]).toFixed(1);
     const labelCity = city || "名古屋";
-    return labelCity + "の明日の最高気温は" + max + "度、最低気温は" + min + "度です。";
+
+    const firstSentence = `${labelCity}の${dayLabel}の天気は${weatherText}、最高気温は${max}度、最低気温は${min}度です。`;
+    const secondSentence = `風向きは${windDir}で、最大風速は${windSpeed}m/sです。`;
+    return [firstSentence, secondSentence];
 }
 
 async function answer() {
@@ -105,7 +187,9 @@ async function answer() {
             if (log && log.lastElementChild) {
                 log.removeChild(log.lastElementChild);
             }
-            addMessage(weatherReply(city, liveWeather), "bot");
+            const replies = weatherReply(city, liveWeather, question);
+            addMessage(replies[0], "bot");
+            addMessage(replies[1], "bot");
         } catch (err) {
             console.error(err);
             const log = document.getElementById("log");
