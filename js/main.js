@@ -277,6 +277,12 @@ async function send(event) {
     }
 }
 
+function showWelcomeMessage() {
+    const log = document.getElementById("log");
+    if (!log || log.children.length > 0) return;
+    addMessage("こんにちは！趣味や好きな食べ物、今日の天気など、気になることを気軽に聞いてみてください。", "bot");
+}
+
 const favorites = [
     { name: "一眼レフカメラ", comment: "シャッター音とファインダー越しに狙う感覚が最高です。" },
     { name: "超望遠ズームレンズ", comment: "遠くの被写体も迫力満点に切り取れます。" },
@@ -587,6 +593,31 @@ const suzukaYearSelect = document.getElementById("suzuka-year-select");
 const suzukaLoadBtn = document.getElementById("suzuka-load-btn");
 const suzukaOfficialLink = document.getElementById("suzuka-official-link");
 
+function resetApiTable() {
+    const apiSection = document.getElementById("api-table-section");
+    const apiTitle = document.getElementById("api-table-title");
+    const apiInfo = document.getElementById("api-table-info");
+    const apiHead = document.getElementById("api-table-head");
+    const apiBody = document.getElementById("api-table-body");
+
+    if (apiHead) apiHead.textContent = "";
+    if (apiBody) apiBody.textContent = "";
+    if (apiInfo) apiInfo.textContent = "";
+    if (apiTitle) apiTitle.textContent = "APIデータ";
+
+    if (f1HistoryControls) f1HistoryControls.style.display = "none";
+    if (suzukaScheduleControls) suzukaScheduleControls.style.display = "none";
+    if (f1RoundSelect) {
+        f1RoundSelect.textContent = "";
+        const opt = document.createElement("option");
+        opt.value = "last";
+        opt.textContent = "最終戦 / 最新戦";
+        f1RoundSelect.appendChild(opt);
+    }
+
+    if (apiSection) apiSection.style.display = "none";
+}
+
 const suzukaSchedules = {
     "2027": {
         url: "https://www.suzukacircuit.jp/calendar_s/index2027.html",
@@ -796,6 +827,7 @@ async function handleCarLinkClick(event) {
     }
 }
 
+showWelcomeMessage();
 showFavorites();
 
 const askForm = document.getElementById("ask-form");
@@ -818,6 +850,10 @@ if (filterWordEl) filterWordEl.addEventListener("input", showFavorites);
 if (suzukaScheduleLink) suzukaScheduleLink.addEventListener("click", handleSuzukaLinkClick);
 if (f1ApiLink) f1ApiLink.addEventListener("click", handleF1LinkClick);
 if (carApiLink) carApiLink.addEventListener("click", handleCarLinkClick);
+
+document.querySelectorAll(".api-reset-btn").forEach((btn) => {
+    btn.addEventListener("click", resetApiTable);
+});
 
 if (suzukaLoadBtn) {
     suzukaLoadBtn.addEventListener("click", () => {
